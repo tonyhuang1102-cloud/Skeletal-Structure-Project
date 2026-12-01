@@ -61,6 +61,8 @@ def review_unknown():
     st.session_state.unknown = []
 
 def next_card(know):
+    if st.session_state.index >= len(st.session_state.deck):
+        return
     card = st.session_state.deck[st.session_state.index]
     if know:
         st.session_state.known.append(card)
