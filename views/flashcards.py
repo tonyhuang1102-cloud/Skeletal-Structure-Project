@@ -1,5 +1,6 @@
 import streamlit as st
 import random
+from pathlib import Path
 
 decks = {
     "Functional Groups": {
@@ -72,7 +73,7 @@ def reveal():
     st.session_state.revealed = not st.session_state.revealed
 
 def show():
-    st.html("styles/flashcards.css")
+    st.html(Path("styles/flashcards.css"))
     st.header("Flashcards")
     st.selectbox("Select a Deck", options=list(decks.keys()), key="deck_selector", on_change=restart)
 
