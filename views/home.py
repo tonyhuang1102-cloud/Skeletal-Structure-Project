@@ -17,5 +17,3 @@ def show():
     with col2:
         st.write("Designed by Mack and Tony")
         st.write(random.choice(facts))
-
-        print("Hello")
