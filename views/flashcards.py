@@ -108,6 +108,6 @@ def show():
 
         col1, col2 = st.columns(2)
         with col1:
-            st.button("![RightButton](/app/static/RightButton.png)", on_click=next_card, args=(True,), key="right_button")
+            st.button("![RightButton](app/static/RightButton.png)", on_click=next_card, args=(True,), key="right_button")
         with col2:
-            st.button("![UnsureButton](/app/static/UnsureButton.png)", on_click=next_card, args=(False,), key="unsure_button")
+            st.button("![UnsureButton](app/static/UnsureButton.png)", on_click=next_card, args=(False,), key="unsure_button")
