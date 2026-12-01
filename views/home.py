@@ -10,10 +10,11 @@ facts=[
 
 def show():
     st.header("Welcome to CarboCat")
+    st.write("Designed by Mack and Tony")
     col1, col2 = st.columns([1, 2])
     with col1:
         st.image("assets/Chimes.png")
 
     with col2:
-        st.write("Designed by Mack and Tony")
+        st.subheader("Chemistry Fun Fact")
         st.write(random.choice(facts))
