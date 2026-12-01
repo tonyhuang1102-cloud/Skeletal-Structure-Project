@@ -1,0 +1,13 @@
+[server]
+enableStaticServing = true
+
+[[theme.fontFaces]]
+family = "CarboCat"
+url = "app/static/CARBOCAT.ttf"
+style = "normal"
+weight = 400
+
+[theme]
+font = "CarboCat"
+headingFont = "CarboCat"
+codeFont = "CarboCat"

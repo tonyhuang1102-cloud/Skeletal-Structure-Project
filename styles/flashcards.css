@@ -1,0 +1,29 @@
+.st-key-right_button button img {
+    height: 120px !important;
+    max-height: none !important;
+    width: auto !important;
+
+}
+.st-key-unsure_button button img {
+    height: 120px !important;
+    max-height: none !important;
+    width: auto !important;
+
+}
+.st-key-right_button button,
+.st-key-unsure_button button {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+@keyframes wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-8deg); }
+    75% { transform: rotate(8deg); }
+}
+
+.st-key-right_button button:hover img,
+.st-key-unsure_button button:hover img {
+    animation: wiggle 0.5s ease infinite;
+}
