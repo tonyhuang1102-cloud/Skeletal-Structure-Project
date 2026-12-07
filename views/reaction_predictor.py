@@ -1,12 +1,10 @@
 import streamlit as st
-from src.reaction_rules import SUBSTRATES, REAGENT_TYPES, REAGENTS, RULES, predict
+from src.reaction_rules import SUBSTRATES, REAGENT_TYPES, REAGENTS, predict
 from src.product_generator import analyze_substrate, generate_products, molecule_image
 
 
-def simple_prediction(substrate, reagent_type, heated, info=None):
+def simple_prediction(substrate, reagent_type, solvent, heated, info=None):
     # Default textbook assumptions when no molecular structure is supplied.
-    table = RULES[substrate][reagent_type]
-    solvent = "Polar protic" if "SN1/E1" in table else "Unknown"
     beta_h = bool(info["beta"]) if info is not None else substrate != "Methyl"
     leaving_group = info["leaving_group"] if info is not None else "Good"
     return predict(substrate, reagent_type, solvent=solvent, heated=heated,
@@ -15,12 +13,14 @@ def simple_prediction(substrate, reagent_type, heated, info=None):
 
 def show():
     st.header("Reaction Predictor")
-    st.write("Answer three questions to predict the reaction mechanism and major product type.")
+    st.write("Answer four questions to predict the reaction mechanism and major product type.")
 
     substrate = st.radio("1. Type of haloalkane", SUBSTRATES, key="simple_rxn_substrate")
     reagent_type = st.radio("2. Type of nucleophile / base", REAGENT_TYPES,
                             key="simple_rxn_reagent_type")
-    heated = st.radio("3. Is heat applied?", ["No", "Yes"],
+    solvent = st.radio("3. Type of solvent", ["Polar protic", "Polar aprotic"],
+                       horizontal=True, key="simple_rxn_solvent")
+    heated = st.radio("4. Is heat applied?", ["No", "Yes"],
                       horizontal=True, key="simple_rxn_heat") == "Yes"
 
     with st.expander("Optional: Draw the product structure"):
@@ -47,7 +47,7 @@ def show():
             st.info(f"Detected substrate type: {substrate}. Using this instead of your manual selection.")
         st.image(molecule_image(smiles.strip()), caption="Substrate", width=350)
 
-    result = simple_prediction(substrate, reagent_type, heated, info)
+    result = simple_prediction(substrate, reagent_type, solvent, heated, info)
     mechanism = result["mechanism"]
     st.divider()
     st.subheader("Prediction")
@@ -61,12 +61,18 @@ def show():
         "E2": "A strong base removes a neighboring hydrogen as the leaving group departs, forming an alkene.",
         "No reaction": "The substrate and nucleophile combination is not favorable under typical textbook conditions.",
         "SN2/E2 competition": "A strong base and heat can favor elimination, but substitution can also occur.",
+        "Uncertain (SN1/E1)": "SN1 and E1 require a suitable ionizing medium. A polar aprotic solvent alone does not establish that either pathway is favored.",
         "SN1/E1 competition": "Substitution and elimination can compete; the major pathway cannot be assigned confidently."
     }
     explanation = explanations.get(mechanism)
     if explanation is None:
         explanation = result["notes"][0] if result["notes"] else "The available information does not support a unique prediction."
     st.write(explanation)
+    if mechanism == "SN2":
+        if solvent == "Polar aprotic":
+            st.write("Polar aprotic solvents generally favor SN2 with anionic nucleophiles.")
+        else:
+            st.write("Polar protic solvents can slow SN2 by solvating anionic nucleophiles.")
     if result["rank"] == "Hofmann":
         st.write("A bulky base often favors the less substituted alkene (Hofmann product).")
     elif result["rank"] == "Zaitsev":
@@ -75,12 +81,13 @@ def show():
         st.caption("This reaction is generally slow for secondary substrates.")
     if result["alternatives"]:
         st.caption("Possible competing mechanism: " + ", ".join(result["alternatives"]))
-    st.caption("Textbook estimate: assumes suitable solvent and ordinary alkyl halides; elimination needs an available neighboring hydrogen. Exact outcomes can vary.")
+    st.caption("Predictions are based on general organic chemistry rules. Actual products may vary depending on reaction conditions.")
 
     if info is None:
         st.info("Enter a SMILES string in the optional section to see molecular product drawings.")
         return
 
+    # SN1/E1 drawings are explicitly unrearranged candidates, not guaranteed major products.
     try:
         products, note = generate_products(info, result, choices.get(reagent),
                                            no_rearrangement=True)
@@ -100,4 +107,3 @@ def show():
         st.caption("Drawings show product candidates; exact stereoisomer ratios are not predicted.")
     except (ValueError, RuntimeError) as error:
         st.warning(f"Unable to draw a product: {error}")
-
