@@ -1,0 +1,2 @@
+2) Hyperconjugation
+Less strong than resonance, other carbons connected to a carbocation via sigma-bonds can participate in hyperconjugation involving the partial overlap of adjacent p-orbitals which serves to increase stability. Basically the more carbons bonded to a carbocation, the more stable it is.

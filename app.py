@@ -1,6 +1,6 @@
 import streamlit as st
 from pathlib import Path
-from views import home, generator, flashcards, about
+from views import home, generator, flashcards, about, studyguide
 
 BANNER_PATH = Path(__file__).parent / "assets" / "WebsiteBanner.png"
 
@@ -10,6 +10,7 @@ pages = [
     st.Page(home.show, title="Home", default=True),
     st.Page(generator.show, title="Structure Generator", url_path="generator"),
     st.Page(flashcards.show, title="Flashcards", url_path="flashcards"),
+    st.Page(studyguide.show, title="Study Guide", url_path="studyguide"),
     st.Page(about.show, title="About", url_path="about")
 ]
 

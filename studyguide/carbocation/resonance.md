@@ -1,0 +1,2 @@
+1) Resonance
+A Carbocation is more stable if it can participate in resonance. Resonance spreads the positive charge over multiple atoms through pi-bond or aromatic delocalization. The more atoms that can participate in resonance the more stable.
