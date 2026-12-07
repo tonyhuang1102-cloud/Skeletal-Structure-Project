@@ -37,8 +37,26 @@ decks = {
     "Chiral": "adjective denoting that an object is non-superimposable on its mirror image",
     "Achiral": "adjective denoting that an object is superimposable on its mirror image [ie has a plane of symmetry]",
     "Superimposable": "Identical"},
-"New deck":{
-    "blah":"blah"
+"Acids and Bases":{
+    "Bronsted-Lowry Acid": "A compound that donates H! and becomes its conjugate base",
+    "Brownsted-Lowry Base": "A compound that can accept H! and becomes its conjugate acid",
+    "Conjugate Base": "The species formed when an acid donates H!",
+    "Conjugate Acid": "The species formed when a base accepts H!",
+    "Charge effect on Acidity and Bacisity": "A positive charge generally makes a species more acidic and less basic; a negative charge generally makes a species more basic and less acidic",
+    "Electronegativity effect on Acidity and Bacisity": "A more electronegative atom bonded to H generally makes that H more acidic; a less electronegative atom bearing an available lone pair generally makes a stronger base",
+    "Hybridization effect on Acidity and Bacisity": "For atoms bearing a negative charge, greater s-character stabilizes the charge and generally increases acidity: sp > sp² > sp³. Greater s-character generally decreases basicity",
+    "Atom Size effect on Acidity and Bacisity": "When comparing atoms in the same group, a larger atom bonded to H generally makes the compound more acidic because it can better stabilize negative charge; a smaller atom generally makes a stronger base",
+    "Resonance effect on Acidity and Bacisity": "Acidity increases when the conjugate base can delocalize its negative charge. Basicity decreases when protonation would reduce or disrupt resonance stabilization",
+    "Aromaticity effect on Acidity and Bacisity": "Acidity can increase when deprotonation forms an aromatic conjugate base. Basicity can decrease when protonation disrupts aromaticity",
+    "Inductive Effect": "The polarization of electron density in a covalent bond caused by the electronegativity of a nearby atom; adjacent opposite charges are generally stabilizing",
+    "Electron-Withdrawing Groups": "Groups that draw electron density through resonance or inductive effects; they usually increase acidity and decrease basicity. Look for electronegative atoms such as F, O, N, or Cl",
+    "Electron-Donating Groups": "Groups that donate electron density through resonance or inductive effects; they usually decrease acidity and increase basicity. Examples include O or N atoms with lone pairs that can participate in resonance",
+    "Acid–Base Extraction": "A method for separating organic compounds by using their pKa values and adding an acid or base to change the solubility of one compound. The aqueous and organic layers are then separated to isolate the compounds",
+    "Lewis Acid": "A species that accepts electron pairs",
+    "Lewis Base": "A species that donates electron pairs",
+    "Nucleophile": "A species that donates electrons to form bonds",
+    "Electrophile": "A species that accepts electrons to break bonds",
+    "Keq": "The equilibrium constant for an acid–base reaction; Keq = 10^(pKa of the conjugate acid − pKa of the acid). A Keq greater than 10³ strongly favors products",
 
 }
 }
