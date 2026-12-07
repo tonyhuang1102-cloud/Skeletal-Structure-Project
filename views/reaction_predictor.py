@@ -15,7 +15,7 @@ def show():
     st.header("Reaction Predictor")
     st.write("Answer four questions to predict the reaction mechanism and major product type.")
 
-    substrate = st.radio("1. Type of haloalkane", SUBSTRATES, key="simple_rxn_substrate")
+    substrate = st.radio("1. Type of alkyl-halide", SUBSTRATES, key="simple_rxn_substrate")
     reagent_type = st.radio("2. Type of nucleophile / base", REAGENT_TYPES,
                             key="simple_rxn_reagent_type")
     solvent = st.radio("3. Type of solvent", ["Polar protic", "Polar aprotic"],
