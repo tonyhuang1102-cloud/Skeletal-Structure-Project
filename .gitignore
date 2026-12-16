@@ -1,0 +1,11 @@
+# Python virtual environments (each person makes their own)
+Skeleton/
+.venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Mac system files
+.DS_Store
