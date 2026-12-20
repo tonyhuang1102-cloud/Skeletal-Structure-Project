@@ -1,25 +1,228 @@
-import streamlit as st
+"""CarboCat website (Flask).
+
+Run locally with:  flask --app app run --debug
+Each function below with @app.route(...) is one page of the site.
+"""
+import random
 from pathlib import Path
-from views import home, generator, flashcards, about, studyguide, reaction_predictor
 
-BANNER_PATH = Path(__file__).parent / "assets" / "WebsiteBanner.png"
+import markdown
+from flask import Flask, abort, render_template, request
+from markupsafe import Markup
+from rdkit import Chem, RDLogger
 
-st.set_page_config(page_title="CarboCat", layout="wide")
+from src.content import DECKS, FACTS
+from src.drawing import GROUP_COLORS, css_color, highlighted_structure, smiles_to_svg
+from src.functional_groups import find_functional_groups
+from src.product_generator import analyze_substrate, generate_products
+from src.reaction_rules import REAGENT_TYPES, REAGENTS, SUBSTRATES, predict
 
-pages = [
-    st.Page(home.show, title="Home", default=True),
-    st.Page(generator.show, title="Structure Generator", url_path="generator"),
-    st.Page(flashcards.show, title="Flashcards", url_path="flashcards"),
-    st.Page(studyguide.show, title="Study Guide", url_path="studyguide"),
-    st.Page(reaction_predictor.show, title="Reaction Predictor", url_path="reaction_predictor"),
-    st.Page(about.show, title="About", url_path="about")
+BASE_DIR = Path(__file__).resolve().parent
+STUDY_GUIDE_DIR = BASE_DIR / "studyguide" / "carbocation"
+
+app = Flask(__name__)
+RDLogger.DisableLog("rdApp.*")  # keep invalid-SMILES warnings out of the server log
+
+# The pages listed in the navigation bar: (page function name, label).
+NAV_PAGES = [
+    ("home", "Home"),
+    ("generator", "Structure Generator"),
+    ("flashcards", "Flashcards"),
+    ("studyguide", "Study Guide"),
+    ("reaction_predictor", "Reaction Predictor"),
+    ("about", "About"),
 ]
 
-pg = st.navigation(pages, position="hidden")
 
-with st.popover("☰ Menu"):
-    for page in pages:
-        st.page_link(page, label=page.title, use_container_width=True)
+@app.context_processor
+def inject_nav():
+    return {"nav_pages": NAV_PAGES}
 
-st.image(BANNER_PATH, use_container_width=True)
-pg.run()
+
+@app.route("/")
+def home():
+    return render_template("home.html", fact=random.choice(FACTS))
+
+
+@app.route("/about")
+def about():
+    return render_template("about.html")
+
+
+# ---------------------------------------------------------------- Study guide
+
+STUDY_GUIDE_SECTIONS = [
+    ("carbocationStability.md", "carbocation_ex.png"),
+    ("resonance.md", "resonance_ex.png"),
+    ("hyperconjugation.md", "hyperconjugation_ex.png"),
+    ("inductive.md", "inductive.png"),
+]
+
+
+@app.route("/studyguide")
+def studyguide():
+    sections = []
+    for md_file, image in STUDY_GUIDE_SECTIONS:
+        lines = (STUDY_GUIDE_DIR / md_file).read_text(encoding="utf-8").strip().splitlines()
+        # The first line of each file is used as the section heading.
+        title = lines[0].strip().rstrip(":")
+        body = Markup(markdown.markdown("\n".join(lines[1:])))
+        sections.append({"title": title, "body": body, "image": f"img/studyguide/{image}"})
+    return render_template("studyguide.html", sections=sections)
+
+
+# ---------------------------------------------------------------- Flashcards
+
+@app.route("/flashcards")
+def flashcards():
+    # The decks are handed to the browser, and static/js/flashcards.js runs the quiz there.
+    return render_template("flashcards.html", decks=DECKS)
+
+
+# ---------------------------------------------------------------- Structure generator
+
+@app.route("/generator")
+def generator():
+    smiles = request.args.get("smiles", "CCO").strip()
+    show_hybridization = request.args.get("hybridization") == "on"
+    chosen = set(request.args.getlist("group"))
+
+    context = {"smiles": smiles, "show_hybridization": show_hybridization,
+               "error": None, "groups": [], "svg": None}
+
+    if smiles:
+        molecule = Chem.MolFromSmiles(smiles) if len(smiles) <= 500 else None
+        if molecule is None:
+            context["error"] = "Invalid SMILES string"
+        else:
+            selected = []
+            for i, group in enumerate(find_functional_groups(molecule)):
+                color = GROUP_COLORS[i % len(GROUP_COLORS)]
+                is_on = group["name"] in chosen
+                context["groups"].append({"name": group["name"], "on": is_on,
+                                          "color": css_color(color)})
+                if is_on:
+                    selected.append({"group": group, "color": color})
+            context["svg"] = Markup(highlighted_structure(molecule, selected, show_hybridization))
+
+    return render_template("generator.html", **context)
+
+
+# ---------------------------------------------------------------- Reaction predictor
+
+EXPLANATIONS = {
+    "SN1": "A carbocation can form, and substitution is usually favored without heating.",
+    "SN2": "The nucleophile replaces the leaving group in one step. A chiral reaction center undergoes inversion.",
+    "E1": "A carbocation can form, and heating favors elimination to produce an alkene.",
+    "E2": "A strong base removes a neighboring hydrogen as the leaving group departs, forming an alkene.",
+    "No reaction": "The substrate and nucleophile combination is not favorable under typical textbook conditions.",
+    "SN2/E2 competition": "A strong base and heat can favor elimination, but substitution can also occur.",
+    "Uncertain (SN1/E1)": "SN1 and E1 require a suitable ionizing medium. A polar aprotic solvent alone does not establish that either pathway is favored.",
+    "SN1/E1 competition": "Substitution and elimination can compete; the major pathway cannot be assigned confidently.",
+}
+SOLVENTS = ["Polar protic", "Polar aprotic"]
+
+
+def simple_prediction(substrate, reagent_type, solvent, heated, info=None):
+    # Default textbook assumptions when no molecular structure is supplied.
+    beta_h = bool(info["beta"]) if info is not None else substrate != "Methyl"
+    leaving_group = info["leaving_group"] if info is not None else "Good"
+    return predict(substrate, reagent_type, solvent=solvent, heated=heated,
+                   beta_h=beta_h, leaving_group=leaving_group)
+
+
+def pick(value, options):
+    """Use the submitted value only if it is one of the allowed options."""
+    return value if value in options else options[0]
+
+
+@app.route("/reaction-predictor")
+def reaction_predictor():
+    args = request.args
+    form = {
+        "substrate": pick(args.get("substrate"), SUBSTRATES),
+        "reagent_type": pick(args.get("reagent_type"), REAGENT_TYPES),
+        "solvent": pick(args.get("solvent"), SOLVENTS),
+        "heated": args.get("heated") == "Yes",
+        "smiles": args.get("smiles", "").strip(),
+        "reagent": args.get("reagent", ""),
+    }
+    page = {"form": form, "substrates": SUBSTRATES, "reagent_types": REAGENT_TYPES,
+            "reagents": {t: list(REAGENTS[t]) for t in REAGENT_TYPES}, "solvents": SOLVENTS,
+            "submitted": "predict" in args}
+    if not page["submitted"]:
+        return render_template("reaction_predictor.html", **page)
+
+    substrate = form["substrate"]
+    choices = REAGENTS[form["reagent_type"]]
+    info = None
+    if form["smiles"]:
+        try:
+            info = analyze_substrate(form["smiles"])
+        except ValueError as error:
+            page["error"] = str(error)
+            return render_template("reaction_predictor.html", **page)
+        if substrate != info["category"]:
+            substrate = info["category"]
+            page["detected"] = substrate
+        page["substrate_svg"] = Markup(smiles_to_svg(form["smiles"]))
+
+    result = simple_prediction(substrate, form["reagent_type"], form["solvent"], form["heated"], info)
+    mechanism = result["mechanism"]
+
+    notes = []
+    explanation = EXPLANATIONS.get(mechanism)
+    if explanation is None:
+        explanation = result["notes"][0] if result["notes"] else "The available information does not support a unique prediction."
+    notes.append(explanation)
+    if mechanism == "SN2":
+        if form["solvent"] == "Polar aprotic":
+            notes.append("Polar aprotic solvents generally favor SN2 with anionic nucleophiles.")
+        else:
+            notes.append("Polar protic solvents can slow SN2 by solvating anionic nucleophiles.")
+    if result["rank"] == "Hofmann":
+        notes.append("A bulky base often favors the less substituted alkene (Hofmann product).")
+    elif result["rank"] == "Zaitsev":
+        notes.append("The more substituted alkene is often favored (Zaitsev product).")
+
+    captions = []
+    if result["table"].startswith("Slow"):
+        captions.append("This reaction is generally slow for secondary substrates.")
+    if result["alternatives"]:
+        captions.append("Possible competing mechanism: " + ", ".join(result["alternatives"]))
+
+    page["result"] = {"mechanism": mechanism, "product": result["product"],
+                      "notes": notes, "captions": captions}
+
+    if info is not None:
+        products_view = {"items": [], "captions": [], "message": None, "warning": None}
+        try:
+            products, note = generate_products(info, result, choices.get(form["reagent"]),
+                                               no_rearrangement=True)
+            if not products:
+                products_view["message"] = note
+            else:
+                if mechanism in ("SN1", "E1"):
+                    products_view["captions"].append("Unrearranged candidates only; actual products may differ if the carbocation rearranges.")
+                if sum(p["favored"] for p in products) > 1:
+                    products_view["captions"].append("Several candidates tie; no unique major product is assigned.")
+                for product in products:
+                    products_view["items"].append({
+                        "label": "Favored candidate" if product["favored"] else "Alternative candidate",
+                        "smiles": product["smiles"],
+                        "svg": Markup(smiles_to_svg(product["smiles"])),
+                    })
+        except (ValueError, RuntimeError) as error:
+            products_view["warning"] = f"Unable to draw a product: {error}"
+        page["products"] = products_view
+
+    return render_template("reaction_predictor.html", **page)
+
+
+@app.errorhandler(404)
+def not_found(error):
+    return render_template("404.html"), 404
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

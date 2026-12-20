@@ -1,0 +1,10 @@
+# Render "Blueprint": tells Render how to build and start the site.
+# See the README section "Put it online with Render".
+services:
+  - type: web
+    name: carbocat
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --timeout 60
+    # The Python version comes from the .python-version file.

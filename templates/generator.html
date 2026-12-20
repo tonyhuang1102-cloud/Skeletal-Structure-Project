@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Structure Generator{% endblock %}
+{% block content %}
+<h1>Skeletal Structure Generator</h1>
+
+<form id="generator-form" class="card form" method="get">
+  <label for="smiles">Enter a SMILES string</label>
+  <div class="inline">
+    <input id="smiles" name="smiles" value="{{ smiles }}" autocomplete="off" spellcheck="false" placeholder="CCO">
+    <button type="submit" class="btn">Draw</button>
+  </div>
+  <label class="switch">
+    <input type="checkbox" name="hybridization" {% if show_hybridization %}checked{% endif %}>
+    <span>Show hybridization</span>
+  </label>
+
+  {% if error %}
+    <p class="alert error">{{ error }}</p>
+  {% elif smiles %}
+    <h2>Functional Groups</h2>
+    {% if groups %}
+      <div class="chips">
+      {% for group in groups %}
+        <label class="chip" style="--chip-color: {{ group.color }}">
+          <input type="checkbox" name="group" value="{{ group.name }}" {% if group.on %}checked{% endif %}>
+          <span>{{ group.name }}</span>
+        </label>
+      {% endfor %}
+      </div>
+    {% else %}
+      <p>No recognized functional groups.</p>
+    {% endif %}
+  {% endif %}
+</form>
+
+{% if svg %}
+<div class="card molecule">{{ svg }}</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Redraw straight away when a toggle is flipped.
+  const form = document.getElementById("generator-form");
+  form.querySelectorAll("input[type=checkbox]").forEach(box =>
+    box.addEventListener("change", () => form.submit()));
+  // A new molecule has different groups, so forget the old highlight choices.
+  const start = document.getElementById("smiles").value;
+  form.addEventListener("submit", () => {
+    if (document.getElementById("smiles").value.trim() !== start.trim()) {
+      form.querySelectorAll("input[name=group]").forEach(box => box.disabled = true);
+    }
+  });
+</script>
+{% endblock %}

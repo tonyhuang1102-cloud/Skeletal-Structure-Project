@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Study Guide{% endblock %}
+{% block content %}
+<h1>Study Guide</h1>
+{% for section in sections %}
+<section class="guide-section">
+  <h2>{{ section.title }}</h2>
+  {{ section.body }}
+  <img src="{{ url_for('static', filename=section.image) }}" alt="Example: {{ section.title }}" loading="lazy">
+</section>
+{% if not loop.last %}<hr>{% endif %}
+{% endfor %}
+{% endblock %}
