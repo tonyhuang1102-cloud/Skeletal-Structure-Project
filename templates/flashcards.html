@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Flashcards{% endblock %}
+{% block content %}
+<h1>Flashcards</h1>
+
+<div class="form">
+  <label for="deck-select">Select a Deck</label>
+  <select id="deck-select">
+    {% for name in decks %}<option>{{ name }}</option>{% endfor %}
+  </select>
+</div>
+
+<div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+
+<section id="quiz">
+  <p id="counter" class="muted"></p>
+  <button id="card" class="flashcard card" type="button" aria-live="polite">
+    <span id="term" class="term"></span>
+    <span id="definition" class="definition" hidden></span>
+    <span class="hint muted">Click the card (or press Space) to reveal / hide the answer</span>
+  </button>
+  <div class="answer-buttons">
+    <button id="right-btn" class="image-btn" type="button" title="Got it right (→)">
+      <img src="{{ url_for('static', filename='img/RightButton.png') }}" alt="Got it right">
+    </button>
+    <button id="unsure-btn" class="image-btn" type="button" title="Unsure (←)">
+      <img src="{{ url_for('static', filename='img/UnsureButton.png') }}" alt="Unsure">
+    </button>
+  </div>
+</section>
+
+<section id="finished" class="card" hidden>
+  <h2>Finished!</h2>
+  <p>Known: <strong id="known-count"></strong></p>
+  <p>Unknown: <strong id="unknown-count"></strong></p>
+  <div class="inline">
+    <button id="restart-btn" class="btn" type="button">Restart All</button>
+    <button id="review-btn" class="btn secondary" type="button">Review Unknown</button>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script id="deck-data" type="application/json">{{ decks|tojson }}</script>
+<script src="{{ url_for('static', filename='js/flashcards.js') }}"></script>
+{% endblock %}

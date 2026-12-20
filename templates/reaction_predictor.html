@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Reaction Predictor{% endblock %}
+{% block content %}
+<h1>Reaction Predictor</h1>
+<p>Answer four questions to predict the reaction mechanism and major product type.</p>
+
+<form class="card form predictor" method="get" action="{{ url_for('reaction_predictor') }}#prediction">
+  <fieldset>
+    <legend>1. Type of alkyl-halide</legend>
+    {% for option in substrates %}
+    <label class="radio"><input type="radio" name="substrate" value="{{ option }}" {% if form.substrate == option %}checked{% endif %}> {{ option }}</label>
+    {% endfor %}
+  </fieldset>
+
+  <fieldset>
+    <legend>2. Type of nucleophile / base</legend>
+    {% for option in reagent_types %}
+    <label class="radio"><input type="radio" name="reagent_type" value="{{ option }}" {% if form.reagent_type == option %}checked{% endif %}> {{ option }}</label>
+    {% endfor %}
+  </fieldset>
+
+  <fieldset class="horizontal">
+    <legend>3. Type of solvent</legend>
+    {% for option in solvents %}
+    <label class="radio"><input type="radio" name="solvent" value="{{ option }}" {% if form.solvent == option %}checked{% endif %}> {{ option }}</label>
+    {% endfor %}
+  </fieldset>
+
+  <fieldset class="horizontal">
+    <legend>4. Is heat applied?</legend>
+    <label class="radio"><input type="radio" name="heated" value="No" {% if not form.heated %}checked{% endif %}> No</label>
+    <label class="radio"><input type="radio" name="heated" value="Yes" {% if form.heated %}checked{% endif %}> Yes</label>
+  </fieldset>
+
+  <details {% if form.smiles %}open{% endif %}>
+    <summary>Optional: Draw the product structure</summary>
+    <label for="smiles">Substrate SMILES</label>
+    <input id="smiles" name="smiles" value="{{ form.smiles }}" placeholder="CC(Br)CC" autocomplete="off" spellcheck="false">
+    <p class="muted">Enter a simple, noncyclic alkyl halide. The molecule will automatically determine the substrate type when provided.</p>
+
+    <label for="reagent">Specific reagent (needed for substitution drawings)</label>
+    <select id="reagent" name="reagent">
+      <option value="">Not specified</option>
+      {% for type, names in reagents.items() %}
+      <optgroup label="{{ type }}" data-type="{{ type }}">
+        {% for name in names %}
+        <option value="{{ name }}" {% if form.reagent == name and form.reagent_type == type %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </optgroup>
+      {% endfor %}
+    </select>
+  </details>
+
+  <button class="btn" type="submit" name="predict" value="1">Predict Reaction</button>
+</form>
+
+{% if submitted %}
+<section id="prediction">
+  {% if error %}
+    <p class="alert error">{{ error }}</p>
+  {% else %}
+    {% if detected %}
+      <p class="alert info">Detected substrate type: {{ detected }}. Using this instead of your manual selection.</p>
+    {% endif %}
+    {% if substrate_svg %}
+      <figure class="card molecule small">{{ substrate_svg }}<figcaption>Substrate</figcaption></figure>
+    {% endif %}
+
+    <div class="card result">
+      <h2>Prediction</h2>
+      <p><strong>Mechanism:</strong> <span class="pill">{{ result.mechanism }}</span></p>
+      <p><strong>Major product type:</strong> {{ result.product }}</p>
+      {% for note in result.notes %}<p>{{ note }}</p>{% endfor %}
+      {% for caption in result.captions %}<p class="muted">{{ caption }}</p>{% endfor %}
+      <p class="muted">Predictions are based on general organic chemistry rules. Actual products may vary depending on reaction conditions.</p>
+    </div>
+
+    {% if products %}
+      {% if products.warning %}
+        <p class="alert warning">{{ products.warning }}</p>
+      {% elif products.message %}
+        <p class="alert info">{{ products.message }}</p>
+      {% else %}
+        <h2>Product structures</h2>
+        {% for caption in products.captions %}<p class="muted">{{ caption }}</p>{% endfor %}
+        <div class="product-grid">
+        {% for product in products["items"] %}
+          <figure class="card molecule small">
+            <figcaption><strong>{{ product.label }}</strong></figcaption>
+            {{ product.svg }}
+            <code>{{ product.smiles }}</code>
+          </figure>
+        {% endfor %}
+        </div>
+        <p class="muted">Drawings show product candidates; exact stereoisomer ratios are not predicted.</p>
+      {% endif %}
+    {% else %}
+      <p class="alert info">Enter a SMILES string in the optional section to see molecular product drawings.</p>
+    {% endif %}
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Only show the reagents that match the chosen nucleophile / base type.
+  const reagentSelect = document.getElementById("reagent");
+  function filterReagents() {
+    const type = document.querySelector("input[name=reagent_type]:checked").value;
+    reagentSelect.querySelectorAll("optgroup").forEach(group => {
+      const match = group.dataset.type === type;
+      group.hidden = !match;
+      group.disabled = !match;
+    });
+    const chosen = reagentSelect.selectedOptions[0];
+    if (chosen && chosen.parentElement.disabled) reagentSelect.value = "";
+  }
+  document.querySelectorAll("input[name=reagent_type]").forEach(radio =>
+    radio.addEventListener("change", filterReagents));
+  filterReagents();
+</script>
+{% endblock %}

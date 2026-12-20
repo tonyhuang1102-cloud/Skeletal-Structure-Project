@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Welcome to CarboCat</h1>
+<p class="byline">Designed by Mack and Tony</p>
+
+<div class="home-grid">
+  <img class="chimes" src="{{ url_for('static', filename='img/Chimes.png') }}" alt="Chimes the CarboCat mascot">
+  <section class="card">
+    <h2>Chemistry Fun Fact</h2>
+    <p>{{ fact.text }}</p>
+    <p class="source"><a href="{{ fact.source }}" target="_blank" rel="noopener">Source</a></p>
+  </section>
+</div>
+
+<h2>What you can do here</h2>
+<ul class="tiles">
+  <li><a class="card tile" href="{{ url_for('generator') }}"><strong>Structure Generator</strong><span>Type a SMILES string, see the skeletal structure and highlight its functional groups.</span></a></li>
+  <li><a class="card tile" href="{{ url_for('flashcards') }}"><strong>Flashcards</strong><span>Drill naming, stereochemistry, and acids &amp; bases.</span></a></li>
+  <li><a class="card tile" href="{{ url_for('studyguide') }}"><strong>Study Guide</strong><span>Learn how to rank carbocation stability.</span></a></li>
+  <li><a class="card tile" href="{{ url_for('reaction_predictor') }}"><strong>Reaction Predictor</strong><span>Answer four questions to predict SN1, SN2, E1 or E2.</span></a></li>
+</ul>
+{% endblock %}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %}{% if self.title() %} · {% endif %}CarboCat</title>
+  <meta name="description" content="CarboCat: free organic chemistry study tools. Draw skeletal structures, practice flashcards and predict SN1/SN2/E1/E2 reactions.">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/CARBOCAT.ttf') }}" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="banner" href="{{ url_for('home') }}">
+      <img src="{{ url_for('static', filename='img/WebsiteBanner.png') }}" alt="CarboCat [beta]" width="2152" height="315">
+    </a>
+    <nav class="nav" aria-label="Main">
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">☰ Menu</button>
+      <ul id="nav-links" class="nav-links">
+        {% for endpoint, label in nav_pages %}
+        <li><a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </header>
+
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <p>CarboCat · a UCSD × BU collaboration</p>
+  </footer>
+
+  <script>
+    // Small screens: the ☰ Menu button opens and closes the page list.
+    const toggle = document.querySelector(".nav-toggle");
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!open));
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
