@@ -32,11 +32,19 @@
   </footer>
 
   <script>
-    // Small screens: the ☰ Menu button opens and closes the page list.
+    // The ☰ Menu button opens and closes the drop-down list of pages.
     const toggle = document.querySelector(".nav-toggle");
-    toggle.addEventListener("click", () => {
-      const open = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", String(!open));
+    const setOpen = open => toggle.setAttribute("aria-expanded", String(open));
+    toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+    // Close it when clicking anywhere else or pressing Escape.
+    document.addEventListener("click", event => {
+      if (!event.target.closest(".nav")) setOpen(false);
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+        setOpen(false);
+        toggle.focus();
+      }
     });
   </script>
   {% block scripts %}{% endblock %}
