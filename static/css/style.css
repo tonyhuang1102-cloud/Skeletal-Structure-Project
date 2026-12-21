@@ -362,6 +362,7 @@ figcaption { margin-bottom: 0.3rem; }
   cursor: pointer;
   transition: transform 0.2s ease;
 }
+.flashcard{font-family: 'Times New Roman', Times, serif, Helvetica, sans-serif;}
 .flashcard:hover { transform: rotate(-0.5deg); }
 .flashcard.revealed { background: #f6fbf4; }
 .term { font-size: clamp(1.8rem, 4vw, 2.6rem); }
