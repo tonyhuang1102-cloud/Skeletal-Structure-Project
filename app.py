@@ -67,7 +67,9 @@ def poweracid_result():
     else:
         stronger = second
 
-    if choice == stronger["name"]:
+    if first["pka"] == second["pka"]:
+        result = "It's a tie! They have the same pKa."
+    elif choice == stronger["name"]:
         result = "Correct!"
     else:
         result = "Oops!"
