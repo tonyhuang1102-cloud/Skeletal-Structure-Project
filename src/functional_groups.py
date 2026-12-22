@@ -10,7 +10,12 @@ FUNCTIONAL_GROUPS = {
     "Carboxylic acid": "[CX3](=O)[OX2H1]",
     "Ester": "[CX3](=O)[OX2][#6]",
     "Amide": "[CX3](=O)[NX3]",
-    "Nitrile": "[CX2]#[NX1]"
+    "Nitrile": "[CX2]#[NX1]",
+    "Amine": "[NX3+0;!$(NC=O)][#6]",
+    "Aldehyde": "[CX3H1](=O)[#6]",
+    "Alkyl halide": "[CX4][F,Cl,Br,I]",
+    "Thiol": "[CX4]1[OX2][CX4]1",
+    "Ether": "[CX4,c][OX2][CX4,c]"
 }
 
 def find_functional_groups(molecule):

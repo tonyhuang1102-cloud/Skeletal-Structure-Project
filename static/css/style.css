@@ -314,6 +314,8 @@ summary { cursor: pointer; }
 /* ---------------------------------------------------------------- Molecule drawings */
 
 .smiles-info {font-family: 'Times New Roman', Times, serif, Helvetica, sans-serif;}
+#smiles {
+  font-family: 'Times New Roman', Times, serif, Helvetica, sans-serif;}
 
 
 .molecule { text-align: center; margin: 0 0 1.5rem; }
