@@ -77,24 +77,30 @@ def poweracid_result():
 
 # ---------------------------------------------------------------- Study guide
 
-STUDY_GUIDE_SECTIONS = [
-    ("carbocationStability.md", "carbocation_ex.png"),
-    ("resonance.md", "resonance_ex.png"),
-    ("hyperconjugation.md", "hyperconjugation_ex.png"),
-    ("inductive.md", "inductive.png"),
-]
+
+STUDY_GUIDE_TOPICS = {
+    "Carbocation Stability": [
+        ("carbocationStability.md", "carbocation_ex.png"),
+        ("resonance.md", "resonance_ex.png"),
+        ("hyperconjugation.md", "hyperconjugation_ex.png"),
+        ("inductive.md", "inductive.png")
+    ]
+}
 
 
 @app.route("/studyguide")
 def studyguide():
+    chosen = request.args.get("topic", "Carbocation Stability")
+    if chosen not in STUDY_GUIDE_TOPICS:
+        abort(404)
     sections = []
-    for md_file, image in STUDY_GUIDE_SECTIONS:
+    for md_file, image in STUDY_GUIDE_TOPICS[chosen]:
         lines = (STUDY_GUIDE_DIR / md_file).read_text(encoding="utf-8").strip().splitlines()
         # The first line of each file is used as the section heading.
         title = lines[0].strip().rstrip(":")
         body = Markup(markdown.markdown("\n".join(lines[1:])))
         sections.append({"title": title, "body": body, "image": f"img/studyguide/{image}"})
-    return render_template("studyguide.html", sections=sections)
+    return render_template("studyguide.html", sections=sections, topics=STUDY_GUIDE_TOPICS, chosen=chosen)
 
 
 # ---------------------------------------------------------------- Flashcards
