@@ -32,7 +32,8 @@ NAV_PAGES = [
     ("flashcards", "Flashcards"),
     ("studyguide", "Study Guide"),
     ("reaction_predictor", "Reaction Predictor"),
-    ("about", "About"),
+    ("poweracid", "Power Acid"),
+    ("about", "About")
 ]
 
 
