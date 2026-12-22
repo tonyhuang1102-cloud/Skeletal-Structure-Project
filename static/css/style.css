@@ -313,6 +313,9 @@ summary { cursor: pointer; }
 
 /* ---------------------------------------------------------------- Molecule drawings */
 
+.smiles-info {font-family: 'Times New Roman', Times, serif, Helvetica, sans-serif;}
+
+
 .molecule { text-align: center; margin: 0 0 1.5rem; }
 .molecule svg { width: 100%; max-width: 640px; height: auto; display: block; margin: 0 auto; }
 .molecule.small svg { max-width: 420px; }

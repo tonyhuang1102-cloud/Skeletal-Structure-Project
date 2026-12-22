@@ -3,6 +3,26 @@
 {% block content %}
 <h1>Skeletal Structure Generator</h1>
 
+<details class="smiles-info">
+    <summary>What is a SMILES string? </summary>
+    <p>A SMILES string (Simplified Molecular Input Line Entry System) 
+      is a compact text notation that represents a molecule's structure 
+      as a single line of characters. Elements are written using their 
+      chemical symbols and hydrogen atoms are usually left out. 
+      Single bonds are omitted, = marks a double bond, and # marks a triple bond.
+      Parentheses ( ) show side branches off a main chain, and matching numbers (like 1) mark where a ring closes.
+      Lowercase letters (like c or n) often denote aromatic atoms, while symbols like @, @@, /, and \ can specify 3D stereochemistry.
+    </p>
+  <ul>
+    <li>CCO is ethanol</li>
+  </ul>
+  <p>Look SMILES up on
+  <a href="https://pubchem.ncbi.nlm.nih.gov/" target="_blank">PubChem</a>.
+</p>
+</details>
+
+      
+
 <form id="generator-form" class="card form" method="get">
   <label for="smiles">Enter a SMILES string</label>
   <div class="inline">
@@ -13,6 +33,7 @@
     <input type="checkbox" name="hybridization" {% if show_hybridization %}checked{% endif %}>
     <span>Show hybridization</span>
   </label>
+
 
   {% if error %}
     <p class="alert error">{{ error }}</p>
