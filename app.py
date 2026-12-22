@@ -16,6 +16,8 @@ from src.drawing import GROUP_COLORS, css_color, highlighted_structure, smiles_t
 from src.functional_groups import find_functional_groups
 from src.product_generator import analyze_substrate, generate_products
 from src.reaction_rules import REAGENT_TYPES, REAGENTS, SUBSTRATES, predict
+from acids import ACIDS
+
 
 BASE_DIR = Path(__file__).resolve().parent
 STUDY_GUIDE_DIR = BASE_DIR / "studyguide" / "carbocation"
@@ -48,6 +50,10 @@ def home():
 def about():
     return render_template("about.html")
 
+@app.route("/poweracid")
+def poweracid():
+    acid1, acid2 = random.sample(ACIDS, 2)
+    return render_template("power_acid.html", acid1=acid1, acid2=acid2)
 
 # ---------------------------------------------------------------- Study guide
 
