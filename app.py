@@ -56,6 +56,23 @@ def poweracid():
     acid1, acid2 = random.sample(ACIDS, 2)
     return render_template("power_acid.html", acid1=acid1, acid2=acid2)
 
+@app.route("/poweracid/result")
+def poweracid_result():
+    choice = request.args["choice"]
+    by_name = {acid["name"]: acid for acid in ACIDS}
+    first = by_name[request.args["first"]]
+    second = by_name[request.args["second"]]
+    if first["pka"] < second["pka"]:
+        stronger = first
+    else:
+        stronger = second
+
+    if choice == stronger["name"]:
+        result = "Correct!"
+    else:
+        result = "Oops!"
+    return render_template("power_acid_result.html", result=result, first=first, second=second)
+
 # ---------------------------------------------------------------- Study guide
 
 STUDY_GUIDE_SECTIONS = [

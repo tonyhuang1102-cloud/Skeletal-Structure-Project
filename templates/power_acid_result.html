@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Result{% endblock %}
+{% block content %}
+
+<h1>{{ result }}</h1>
+<p>{{ first.name }} has a pKa of {{ first.pka }} and {{ second.name }} has a pKa of {{ second.pka }} </p>
+<a class="btn" href="{{ url_for('poweracid') }}">Next</a>
+
+{% endblock %}

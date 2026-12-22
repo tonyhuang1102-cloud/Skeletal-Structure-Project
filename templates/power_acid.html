@@ -2,16 +2,18 @@
 {% block title %}Power Acid{% endblock %}
 {% block content %}
 <h1>Power Acid</h1>
+
 <p>Which acid is stronger?</p>
 
 
-<form method="get" class="inline">
+<form method="get" action="{{ url_for('poweracid_result') }}" class="inline">
+    <input type="hidden" name="first" value="{{ acid1.name }}">
   <button class="card" name="choice" value="{{ acid1.name }}">
     <img src="{{ url_for('static', filename='img/acids/' + acid1.image) }}" width="250">
     <br>
     {{ acid1.name }}
 </button>
-
+    <input type="hidden" name="second" value="{{ acid2.name }}">
   <button class="card" name="choice" value="{{ acid2.name }}">
   <img src="{{ url_for('static', filename='img/acids/' + acid2.image) }}" width="250">    
     <br>
