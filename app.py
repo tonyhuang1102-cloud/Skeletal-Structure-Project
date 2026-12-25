@@ -1,5 +1,4 @@
 """CarboCat website (Flask).
-
 Run locally with:  flask --app app run --debug
 Each function below with @app.route(...) is one page of the site.
 """
@@ -131,11 +130,15 @@ def generator():
         found = lookup(name)
         if found:
             smiles = found
+        else:
+            smiles=""
+            lookup_error = f"Could not find {name}"
+
 
     show_hybridization = request.args.get("hybridization") == "on"
     chosen = set(request.args.getlist("group"))
 
-    context = {"smiles": smiles, "show_hybridization": show_hybridization,
+    context = {"smiles": smiles, "show_hybridization": show_hybridization,"lookup_error": lookup_error,
                "error": None, "groups": [], "svg": None}
 
     if smiles:
@@ -270,7 +273,6 @@ def reaction_predictor():
 @app.errorhandler(404)
 def not_found(error):
     return render_template("404.html"), 404
-
 
 if __name__ == "__main__":
     app.run(debug=True)

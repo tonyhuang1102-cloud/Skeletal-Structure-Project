@@ -28,6 +28,9 @@
     <input id="name" name="name" autocomplete="off" spellcheck="false" placeholder="aspirin">
     <button type="submit" class="btn">look up</button>
   </div>
+  {% if lookup_error %}
+    <p class="alert error">{{ lookup_error }}</p>
+  {% endif %}
 </form>
 
 
