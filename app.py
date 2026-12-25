@@ -123,9 +123,11 @@ def flashcards():
 
 @app.route("/generator")
 def generator():
+    
     smiles = request.args.get("smiles", "CCO").strip()
 
     name = request.args.get("name", "").strip()
+    lookup_error = None
     if name:
         found = lookup(name)
         if found:
