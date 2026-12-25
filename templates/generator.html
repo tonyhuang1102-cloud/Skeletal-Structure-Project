@@ -16,12 +16,20 @@
   <ul>
     <li>CCO is ethanol</li>
   </ul>
-  <p>Look SMILES up on
+  <p>The box below looks SMILES up on
   <a href="https://pubchem.ncbi.nlm.nih.gov/" target="_blank">PubChem</a>.
 </p>
 </details>
 
-      
+
+<form class="card form" method="get">
+  <label for="name">Enter a molecule name</label>
+  <div class="inline">
+    <input id="name" name="name" autocomplete="off" spellcheck="false" placeholder="aspirin">
+    <button type="submit" class="btn">look up</button>
+  </div>
+</form>
+
 
 <form id="generator-form" class="card form" method="get">
   <label for="smiles">Enter a SMILES string</label>

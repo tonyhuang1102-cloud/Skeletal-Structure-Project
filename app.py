@@ -17,6 +17,7 @@ from src.functional_groups import find_functional_groups
 from src.product_generator import analyze_substrate, generate_products
 from src.reaction_rules import REAGENT_TYPES, REAGENTS, SUBSTRATES, predict
 from acids import ACIDS
+from src.pubchem import lookup
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -124,6 +125,13 @@ def flashcards():
 @app.route("/generator")
 def generator():
     smiles = request.args.get("smiles", "CCO").strip()
+
+    name = request.args.get("name", "").strip()
+    if name:
+        found = lookup(name)
+        if found:
+            smiles = found
+
     show_hybridization = request.args.get("hybridization") == "on"
     chosen = set(request.args.getlist("group"))
 
