@@ -80,10 +80,18 @@ def poweracid_result():
 
 STUDY_GUIDE_TOPICS = {
     "Carbocation Stability": [
-        ("carbocationStability.md", "carbocation_ex.png"),
-        ("resonance.md", "resonance_ex.png"),
-        ("hyperconjugation.md", "hyperconjugation_ex.png"),
-        ("inductive.md", "inductive.png")
+        ("carbocation/carbocationStability.md", ["Carbocation/carbocation_ex.png"]),
+        ("carbocation/resonance.md", ["Carbocation/resonance_ex.png"]),
+        ("carbocation/hyperconjugation.md", ["Carbocation/hyperconjugation_ex.png"]),
+        ("carbocation/inductive.md", ["Carbocation/inductive.png"])
+    ],
+    "Acidity Trends":[
+        ("acidtrend/charge.md", ["Acid/acid_charge.png"]),
+        ("acidtrend/size.md", ["Acid/acid_size.png"]),
+        ("acidtrend/electronegativity.md", ["Acid/acid_electronegativity.png"]),
+        ("acidtrend/hybridization.md", ["Acid/acid_hybridization.png"]),
+        ("acidtrend/resonance.md", ["Acid/acid_resonance.png", "Acid/acid_visRes.png"]),
+        ("acidtrend/inductive.md", ["Acid/acid_inductive.png", "Acid/acid_visInd.png"])
     ]
 }
 
