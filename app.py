@@ -20,7 +20,7 @@ from acids import ACIDS
 
 
 BASE_DIR = Path(__file__).resolve().parent
-STUDY_GUIDE_DIR = BASE_DIR / "studyguide" / "carbocation"
+STUDY_GUIDE_DIR = BASE_DIR / "studyguide" 
 
 app = Flask(__name__)
 RDLogger.DisableLog("rdApp.*")  # keep invalid-SMILES warnings out of the server log

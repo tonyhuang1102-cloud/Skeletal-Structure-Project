@@ -1,7 +1,7 @@
 # CarboCat
 
 Free organic chemistry study tools: a skeletal structure generator, flashcards, a carbocation
-study guide and an SN1/SN2/E1/E2 reaction predictor.
+study guide, an reaction predictor, and various games that aim to help you solidify orgo concepts!
 
 The site is a [Flask](https://flask.palletsprojects.com/) app. Chemistry is done in Python with
 [RDKit](https://www.rdkit.org/).
