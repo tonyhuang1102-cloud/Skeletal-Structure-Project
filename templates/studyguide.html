@@ -16,8 +16,10 @@
 <section class="guide-section">
   <h2>{{ section.title }}</h2>
   {{ section.body }}
-  <img src="{{ url_for('static', filename=section.image) }}" alt="Example: {{ section.title }}" loading="lazy">
+
+  {% for image in section.images %}
+  <img src="{{ url_for('static', filename='img/studyguide/' ~ image) }}" alt="Example: {{ section.title }}" loading="lazy">
+{% endfor %}
 </section>
-{% if not loop.last %}<hr>{% endif %}
 {% endfor %}
 {% endblock %}

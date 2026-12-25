@@ -102,12 +102,12 @@ def studyguide():
     if chosen not in STUDY_GUIDE_TOPICS:
         abort(404)
     sections = []
-    for md_file, image in STUDY_GUIDE_TOPICS[chosen]:
+    for md_file, images in STUDY_GUIDE_TOPICS[chosen]:
         lines = (STUDY_GUIDE_DIR / md_file).read_text(encoding="utf-8").strip().splitlines()
         # The first line of each file is used as the section heading.
         title = lines[0].strip().rstrip(":")
         body = Markup(markdown.markdown("\n".join(lines[1:])))
-        sections.append({"title": title, "body": body, "image": f"img/studyguide/{image}"})
+        sections.append({"title": title, "body": body, "images": images})
     return render_template("studyguide.html", sections=sections, topics=STUDY_GUIDE_TOPICS, chosen=chosen)
 
 
